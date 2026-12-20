@@ -21,7 +21,7 @@ void main() async {
   // Seeding akun owner default dengan password SHA-256
   List users = box.read('users') ?? [];
   int ownerIndex = users.indexWhere((u) => u['username'] == 'owner');
-  final hashedOwnerPw = hashPassword('owner123');
+  final hashedOwnerPw = hashPassword('egar123');
 
   if (ownerIndex == -1) {
     users.add({
@@ -31,7 +31,7 @@ void main() async {
     });
     box.write('users', users);
   } else if (users[ownerIndex]['password'] != hashedOwnerPw &&
-      users[ownerIndex]['password'] == 'owner123') {
+      users[ownerIndex]['password'] == 'egar123') {
     users[ownerIndex]['password'] = hashedOwnerPw;
     box.write('users', users);
   }
