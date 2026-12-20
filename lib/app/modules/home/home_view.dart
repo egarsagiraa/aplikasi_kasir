@@ -9,6 +9,7 @@ import 'pages/log_page.dart';
 import 'pages/product_page.dart';
 import 'pages/shift_page.dart';
 import 'widgets/home_dialogs.dart';
+import 'pages/cashier_page.dart';
 
 class HomeView extends StatelessWidget {
   final controller = Get.put(HomeController());
@@ -57,12 +58,15 @@ class HomeView extends StatelessWidget {
       'Pemasukan & Pengeluaran',
       'Shift Kasir',
       'Log Aktivitas',
+      'Kelola Kasir',
     ];
 
     return Obx(() {
       final idx = controller.selectedMenu.value;
       return Scaffold(
         appBar: AppBar(
+          backgroundColor: _primary,
+          foregroundColor: Colors.white,
           title: Text(titles[idx]),
           actions: [
             IconButton(
@@ -159,6 +163,35 @@ class HomeView extends StatelessWidget {
                   title: 'Log Aktivitas',
                   index: 6,
                   currentIndex: idx),
+              if (controller.isOwner) ...[
+                const Divider(height: 20, indent: 16, endIndent: 16),
+                _drawerItem(
+                    icon: Icons.people_outline_rounded,
+                    title: 'Kelola Kasir',
+                    index: 7,
+                    currentIndex: idx),
+                Padding(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    leading:
+                    const Icon(Icons.lock_reset_rounded, color: _primary),
+                    title: const Text(
+                      'Ganti Password',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: _textDark,
+                      ),
+                    ),
+                    onTap: () {
+                      Get.back();
+                      HomeDialogs.showChangePasswordDialog(controller);
+                    },
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -172,6 +205,7 @@ class HomeView extends StatelessWidget {
             FinancePage(),
             ShiftPage(),
             LogPage(),
+            CashierPage(),
           ],
         ),
         floatingActionButton: idx == 1

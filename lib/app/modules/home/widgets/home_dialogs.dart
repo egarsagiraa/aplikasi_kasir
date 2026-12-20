@@ -9,6 +9,103 @@ class HomeDialogs {
   static const _emerald = Color(0xFF10B981);
   static const _danger = Color(0xFFEF4444);
 
+  static void showChangePasswordDialog(HomeController controller) {
+    final oldPwC = TextEditingController();
+    final newPwC = TextEditingController();
+    final confirmPwC = TextEditingController();
+
+    Get.defaultDialog(
+      title: 'Ganti Password Owner',
+      radius: 16,
+      content: Column(
+        children: [
+          TextField(
+            controller: oldPwC,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Password Lama',
+              prefixIcon: Icon(Icons.lock_outline),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: newPwC,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Password Baru (min. 6 karakter)',
+              prefixIcon: Icon(Icons.lock_reset_rounded),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: confirmPwC,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Konfirmasi Password Baru',
+              prefixIcon: Icon(Icons.check_circle_outline),
+            ),
+          ),
+        ],
+      ),
+      textConfirm: 'Simpan',
+      textCancel: 'Batal',
+      buttonColor: _primary,
+      confirmTextColor: Colors.white,
+      onConfirm: () {
+        final ok = controller.changeOwnerPassword(
+          oldPassword: oldPwC.text.trim(),
+          newPassword: newPwC.text.trim(),
+          confirmPassword: confirmPwC.text.trim(),
+        );
+        if (ok) Get.back();
+      },
+    );
+  }
+
+  static void showResetCashierPasswordDialog(
+      HomeController controller, String username) {
+    final newPwC = TextEditingController();
+    final confirmPwC = TextEditingController();
+
+    Get.defaultDialog(
+      title: 'Reset Password: $username',
+      radius: 16,
+      content: Column(
+        children: [
+          TextField(
+            controller: newPwC,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Password Baru (min. 6 karakter)',
+              prefixIcon: Icon(Icons.lock_reset_rounded),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: confirmPwC,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Konfirmasi Password Baru',
+              prefixIcon: Icon(Icons.check_circle_outline),
+            ),
+          ),
+        ],
+      ),
+      textConfirm: 'Simpan',
+      textCancel: 'Batal',
+      buttonColor: _primary,
+      confirmTextColor: Colors.white,
+      onConfirm: () {
+        final ok = controller.resetCashierPassword(
+          username: username,
+          newPassword: newPwC.text.trim(),
+          confirmPassword: confirmPwC.text.trim(),
+        );
+        if (ok) Get.back();
+      },
+    );
+  }
+
   static void showCategoryDialog(HomeController controller) {
     final catC = TextEditingController();
     Get.defaultDialog(

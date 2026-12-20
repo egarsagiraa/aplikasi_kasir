@@ -19,9 +19,10 @@ void main() async {
   final box = GetStorage();
 
   // Seeding akun owner default dengan password SHA-256
+  // Hanya membuat akun jika belum ada, atau meng-hash jika masih teks biasa ('owner123')
   List users = box.read('users') ?? [];
   int ownerIndex = users.indexWhere((u) => u['username'] == 'owner');
-  final hashedOwnerPw = hashPassword('egar123');
+  final hashedOwnerPw = hashPassword('owner123');
 
   if (ownerIndex == -1) {
     users.add({
@@ -30,8 +31,7 @@ void main() async {
       'role': 'owner',
     });
     box.write('users', users);
-  } else if (users[ownerIndex]['password'] != hashedOwnerPw &&
-      users[ownerIndex]['password'] == 'egar123') {
+  } else if (users[ownerIndex]['password'] == 'owner123') {
     users[ownerIndex]['password'] = hashedOwnerPw;
     box.write('users', users);
   }
@@ -39,7 +39,7 @@ void main() async {
   final bool isLoggedIn = box.read('isLoggedIn') ?? false;
 
   const primaryColor = Color(0xFF1E3A8A); // Modern Deep Indigo
-  const bgColor = Color(0xFFF8FAFC);      // Soft Slate White
+  const bgColor = Color(0xFFF8FAFC); // Soft Slate White
 
   runApp(
     GetMaterialApp(
@@ -48,30 +48,27 @@ void main() async {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: primaryColor,
-          primary: primaryColor,
-          secondary: const Color(0xFF10B981), // Emerald
+          seedColor: const Color(0xFF1E3A8A),
+          primary: const Color(0xFF1E3A8A),
+          secondary: const Color(0xFF10B981),
           surface: Colors.white,
         ),
-        scaffoldBackgroundColor: bgColor,
+        scaffoldBackgroundColor: const Color(0xFFE2E8F0),
         appBarTheme: const AppBarTheme(
-          backgroundColor: primaryColor,
+          backgroundColor: Color(0xFF1E3A8A),
           foregroundColor: Colors.white,
           elevation: 0,
-          centerTitle: false,
-          titleTextStyle: TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
         ),
         cardTheme: CardThemeData(
           color: Colors.white,
-          elevation: 0,
+          elevation: 1.5,
+          shadowColor: Colors.black.withValues(alpha: 0.08),
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: Colors.grey.shade200),
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: Colors.grey.shade300, width: 1),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
@@ -89,12 +86,13 @@ void main() async {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: primaryColor, width: 1.8),
+            borderSide:
+            const BorderSide(color: Color(0xFF1E3A8A), width: 1.8),
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: primaryColor,
+            backgroundColor: const Color(0xFF1E3A8A),
             foregroundColor: Colors.white,
             elevation: 0,
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
@@ -109,8 +107,8 @@ void main() async {
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: primaryColor,
-            side: const BorderSide(color: primaryColor),
+            foregroundColor: const Color(0xFF1E3A8A),
+            side: const BorderSide(color: Color(0xFF1E3A8A)),
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -124,7 +122,7 @@ void main() async {
         ),
         chipTheme: ChipThemeData(
           backgroundColor: Colors.grey.shade100,
-          selectedColor: primaryColor,
+          selectedColor: const Color(0xFF1E3A8A),
           checkmarkColor: Colors.white,
           side: BorderSide(color: Colors.grey.shade300),
           shape: RoundedRectangleBorder(
@@ -132,11 +130,11 @@ void main() async {
           ),
           labelStyle: const TextStyle(
             fontWeight: FontWeight.w600,
-            color: Color(0xFF0F172A), // Teks gelap saat tidak dipilih
+            color: Color(0xFF0F172A),
           ),
           secondaryLabelStyle: const TextStyle(
             fontWeight: FontWeight.w600,
-            color: Colors.white, // Teks putih saat dipilih
+            color: Colors.white,
           ),
         ),
         dividerTheme: DividerThemeData(

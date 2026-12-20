@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../data/models/activity_log_model.dart';
@@ -38,6 +40,9 @@ class HomeController extends GetxController {
   var shiftStartTime = ''.obs;
   final shiftHistory = [].obs;
 
+  // Daftar akun kasir terdaftar (khusus Owner)
+  final cashiers = [].obs;
+
   String get currentUser => (box.read('currentUser') ?? 'User').toString();
   String get currentRole => (box.read('currentRole') ?? 'kasir').toString();
   bool get isOwner => currentRole == 'owner';
@@ -56,6 +61,7 @@ class HomeController extends GetxController {
     loadOpenBills();
     loadShift();
     loadShiftHistory();
+    loadCashiers();
   }
 
   void changeMenu(int index) {
@@ -71,6 +77,104 @@ class HomeController extends GetxController {
     final min = now.minute.toString().padLeft(2, '0');
     final s = now.second.toString().padLeft(2, '0');
     return '$d/$m/${now.year} $h:$min:$s';
+  }
+
+  String _hashPassword(String password) =>
+      sha256.convert(utf8.encode(password)).toString();
+
+  // --- GANTI PASSWORD (KHUSUS OWNER) ---
+  bool changeOwnerPassword({
+    required String oldPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) {
+    if (!isOwner) {
+      Get.snackbar('Akses Ditolak', 'Hanya Owner yang dapat mengganti password');
+      return false;
+    }
+    if (oldPassword.isEmpty || newPassword.isEmpty || confirmPassword.isEmpty) {
+      Get.snackbar('Gagal', 'Semua kolom wajib diisi');
+      return false;
+    }
+    if (newPassword.length < 6) {
+      Get.snackbar('Gagal', 'Password baru minimal 6 karakter');
+      return false;
+    }
+    if (newPassword != confirmPassword) {
+      Get.snackbar('Gagal', 'Konfirmasi password baru tidak cocok');
+      return false;
+    }
+
+    List users = box.read('users') ?? [];
+    int idx = users.indexWhere(
+            (u) => u['username'] == currentUser && u['role'] == 'owner');
+    if (idx == -1) {
+      Get.snackbar('Gagal', 'Akun owner tidak ditemukan');
+      return false;
+    }
+
+    final hashedOld = _hashPassword(oldPassword);
+    if (users[idx]['password'] != hashedOld) {
+      Get.snackbar('Gagal', 'Password lama salah');
+      return false;
+    }
+
+    users[idx]['password'] = _hashPassword(newPassword);
+    box.write('users', users);
+    addLog('GANTI PASSWORD', 'Owner mengganti password akun');
+    Get.snackbar('Berhasil', 'Password Owner berhasil diperbarui');
+    return true;
+  }
+
+  // --- KELOLA AKUN KASIR (KHUSUS OWNER) ---
+  void loadCashiers() {
+    List users = box.read('users') ?? [];
+    cashiers.value = users.where((u) => u['role'] == 'kasir').toList();
+  }
+
+  void deleteCashier(String username) {
+    if (!isOwner) return;
+    List users = box.read('users') ?? [];
+    users.removeWhere((u) => u['username'] == username && u['role'] == 'kasir');
+    box.write('users', users);
+    loadCashiers();
+    addLog('HAPUS KASIR', 'Owner menghapus akun kasir: $username');
+    Get.snackbar('Berhasil', 'Akun kasir "$username" berhasil dihapus');
+  }
+
+  bool resetCashierPassword({
+    required String username,
+    required String newPassword,
+    required String confirmPassword,
+  }) {
+    if (!isOwner) return false;
+    if (newPassword.isEmpty || confirmPassword.isEmpty) {
+      Get.snackbar('Gagal', 'Password baru wajib diisi');
+      return false;
+    }
+    if (newPassword.length < 6) {
+      Get.snackbar('Gagal', 'Password minimal 6 karakter');
+      return false;
+    }
+    if (newPassword != confirmPassword) {
+      Get.snackbar('Gagal', 'Konfirmasi password tidak cocok');
+      return false;
+    }
+
+    List users = box.read('users') ?? [];
+    int idx = users.indexWhere(
+            (u) => u['username'] == username && u['role'] == 'kasir');
+    if (idx == -1) {
+      Get.snackbar('Gagal', 'Akun kasir tidak ditemukan');
+      return false;
+    }
+
+    users[idx]['password'] = _hashPassword(newPassword);
+    box.write('users', users);
+    loadCashiers();
+    addLog('RESET PASSWORD KASIR', 'Owner mengganti password kasir: $username');
+    Get.snackbar('Berhasil', 'Password kasir "$username" berhasil diubah');
+    return true;
   }
 
   // --- KATEGORI PRODUK (KHUSUS OWNER) ---
